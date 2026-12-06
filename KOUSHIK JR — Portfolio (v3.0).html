@@ -1,0 +1,1518 @@
+<!-- Portfolio Version 3.0 — Minimalist Flat Dark-Editorial + Delayed Bidirectional Scroll Choreography -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOUSHIK JR — Mechanical Design Engineer</title>
+
+    <!-- Typography: Bernoru + Syncopate (Display), Plus Jakarta Sans (Body/Titles), JetBrains Mono (Headings/Meta), Noto Sans Kannada (Footer) -->
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/bernoru">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+Kannada:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =====================================================================
+           1. DESIGN TOKENS & BASE RESET (PURE FLAT #070504 DARK-EDITORIAL)
+        ===================================================================== */
+        :root {
+            --bg: #070504;
+            --fg: #C9D2DC;
+            --muted: #858D99;
+            --accent: #FF4D00;
+            --hairline: rgba(201, 210, 220, 0.12);
+            --header-h: 76px;
+            --max-w: 840px;
+            --gutter: clamp(1.25rem, 5vw, 3.25rem);
+            --font-display: 'Bernoru', 'Syncopate', sans-serif;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+            --font-kannada: 'Noto Sans Kannada', sans-serif;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: var(--font-sans);
+            font-style: normal;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: clip;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: clip;
+            line-height: 1.65;
+            font-style: normal;
+        }
+
+        ::selection {
+            background-color: var(--accent);
+            color: var(--bg);
+        }
+
+        /* Default Visibility Safety: [data-fade] is ALWAYS opacity: 1 by default */
+        [data-fade] {
+            opacity: 1;
+            will-change: opacity, transform, filter;
+        }
+
+        .accent-orange {
+            color: var(--accent);
+        }
+
+        /* =====================================================================
+           2. FIXED 2PX #FF4D00 SCROLL PROGRESS BAR
+        ===================================================================== */
+        #scrollProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--accent);
+            z-index: 1200;
+            pointer-events: none;
+        }
+
+        /* =====================================================================
+           3. COMPLETELY TRANSPARENT FIXED 76PX HEADER
+        ===================================================================== */
+        #siteHeader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-h);
+            padding: 0 var(--gutter);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 48px;
+            background: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            z-index: 1100;
+            pointer-events: none;
+        }
+
+        /* Top-Left Minimalist TWO-LINE Menu Toggle ONLY (NO "MENU" text) */
+        #menuBtn {
+            pointer-events: auto;
+            width: 44px;
+            height: 44px;
+            margin-left: -8px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #menuBtn:focus-visible {
+            outline: 1px solid var(--accent);
+            outline-offset: 4px;
+        }
+
+        .menu-lines {
+            position: relative;
+            width: 26px;
+            height: 10px;
+            display: block;
+        }
+
+        .menu-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 1.75px;
+            background-color: var(--fg);
+            transition: transform 0.3s var(--ease-out), background-color 0.25s ease, top 0.3s var(--ease-out);
+        }
+
+        .menu-line:first-child { top: 0; }
+        .menu-line:last-child { top: 8px; }
+
+        #menuBtn:hover .menu-line {
+            background-color: var(--accent);
+        }
+
+        #menuBtn.is-open .menu-line {
+            background-color: var(--accent);
+            top: 4px;
+        }
+
+        #menuBtn.is-open .menu-line:first-child {
+            transform: rotate(45deg);
+        }
+
+        #menuBtn.is-open .menu-line:last-child {
+            transform: rotate(-45deg);
+        }
+
+        /* Top-Right Compact Header Brand (Unmasks ONLY after Hero clears) */
+        #headerBrand {
+            pointer-events: none;
+            opacity: 0;
+            text-decoration: none;
+            font-family: var(--font-display);
+            font-size: clamp(0.76rem, 1.5vw, 0.98rem);
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--fg);
+            white-space: nowrap;
+            will-change: opacity, transform, filter;
+            transition: color 0.2s ease;
+        }
+
+        #headerBrand:hover {
+            color: var(--accent);
+        }
+
+        /* =====================================================================
+           4. SLIDE-OUT LEFT NAVIGATION DRAWER
+        ===================================================================== */
+        #drawerScrim {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(7, 5, 4, 0.72);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1050;
+            transition: opacity 0.3s var(--ease-out);
+        }
+
+        #drawerScrim.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #navDrawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: min(350px, 86vw);
+            height: 100vh;
+            background-color: var(--bg);
+            border-right: 1px solid var(--hairline);
+            padding: calc(var(--header-h) + 1.5rem) 2rem 2.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: translateX(-104%);
+            transition: transform 0.36s var(--ease-out);
+            z-index: 1080;
+            overflow-y: auto;
+        }
+
+        #navDrawer.is-open {
+            transform: translateX(0);
+        }
+
+        .drawer-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+        }
+
+        .drawer-link {
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--fg);
+            display: flex;
+            align-items: baseline;
+            gap: 0.65rem;
+            padding: 0.3rem 0;
+            transition: color 0.2s ease, transform 0.2s var(--ease-out);
+        }
+
+        .drawer-num {
+            color: var(--muted);
+            font-size: 0.74rem;
+            font-weight: 400;
+            min-width: 1.5rem;
+        }
+
+        .drawer-sub {
+            font-size: 0.72rem;
+            font-weight: 400;
+            text-transform: lowercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+        }
+
+        .drawer-link:hover,
+        .drawer-link.is-active {
+            color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .drawer-link.is-active .drawer-num {
+            color: var(--accent);
+        }
+
+        .drawer-footer {
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--hairline);
+        }
+
+        .drawer-resume {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            padding: 0.45rem 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .drawer-resume:hover {
+            opacity: 0.78;
+        }
+
+        /* =====================================================================
+           5. HERO SECTION (100SVH, NORMAL FLOW, ZERO OVERLAP)
+        ===================================================================== */
+        #hero {
+            position: relative;
+            width: 100%;
+            min-height: 100svh;
+            padding: var(--header-h) var(--gutter);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .hero-inner {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(1.25rem, 3vh, 2.25rem);
+        }
+
+        #heroName {
+            font-family: var(--font-display);
+            font-weight: 700;
+            line-height: 1.04;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--fg);
+            white-space: nowrap;
+            display: inline-block;
+            will-change: opacity, transform, filter, letter-spacing;
+        }
+
+        #heroRole {
+            font-family: var(--font-sans);
+            font-size: clamp(0.76rem, 1.45vw, 1.02rem);
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--accent);
+            will-change: opacity, transform, filter, letter-spacing;
+        }
+
+        #heroScrollArrow {
+            position: absolute;
+            bottom: clamp(1.5rem, 4.5vh, 3rem);
+            left: 50%;
+            transform: translate3d(-50%, 0, 0);
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            padding: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            will-change: opacity, transform;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .scroll-arrow-svg {
+            width: 22px;
+            height: 42px;
+            animation: arrowBob 2.2s ease-in-out infinite;
+        }
+
+        @keyframes arrowBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(7px); }
+        }
+
+        /* =====================================================================
+           6. SHARED EDITORIAL SECTION STRUCTURE (ZERO UNDERLINES)
+        ===================================================================== */
+        .content-section {
+            width: 100%;
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: clamp(4.25rem, 10vh, 7.25rem) var(--gutter);
+            scroll-margin-top: var(--header-h);
+        }
+
+        .section-heading {
+            font-family: var(--font-mono);
+            font-size: clamp(0.98rem, 1.75vw, 1.18rem);
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--fg);
+            margin-bottom: clamp(2rem, 4.5vh, 3rem);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.65rem;
+            border: none;
+            text-decoration: none;
+        }
+
+        .sec-sub {
+            font-family: var(--font-mono);
+            font-size: 0.78em;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            text-transform: lowercase;
+            color: var(--muted);
+        }
+
+        /* Shared Typography for SKILLSET items, CAD DUMP & CURRENTLY COOKING status titles */
+        .skill-match-font {
+            font-family: var(--font-sans);
+            font-size: clamp(1.05rem, 1.75vw, 1.25rem);
+            font-weight: 500;
+            line-height: 1.65;
+            color: var(--fg);
+        }
+
+        /* =====================================================================
+           7. SECTION 01: BIO (about me)
+        ===================================================================== */
+        .bio-prose {
+            font-family: var(--font-sans);
+            font-size: clamp(1.08rem, 2vw, 1.32rem);
+            font-weight: 400;
+            line-height: 1.78;
+            color: var(--fg);
+            max-width: 64ch;
+        }
+
+        /* =====================================================================
+           8. SECTION 02: THE GRIND (experience)
+        ===================================================================== */
+        .exp-stack {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(4.5rem, 8vw, 6.25rem);
+        }
+
+        .exp-entry {
+            display: flex;
+            flex-direction: column;
+            gap: 0.38rem;
+        }
+
+        .exp-company {
+            font-family: var(--font-sans);
+            font-size: clamp(1.12rem, 2vw, 1.35rem);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--fg);
+            line-height: 1.3;
+        }
+
+        .exp-role {
+            font-family: var(--font-sans);
+            font-size: clamp(0.96rem, 1.5vw, 1.06rem);
+            font-weight: 600;
+            color: var(--accent);
+            line-height: 1.4;
+        }
+
+        .exp-dates {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .exp-bullets {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .exp-bullets li {
+            position: relative;
+            padding-left: 1.15rem;
+            font-family: var(--font-sans);
+            font-size: clamp(0.95rem, 1.4vw, 1.03rem);
+            font-weight: 400;
+            line-height: 1.68;
+            color: var(--fg);
+        }
+
+        .exp-bullets li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.66em;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: var(--accent);
+        }
+
+        /* =====================================================================
+           9. SECTION 03: THE BUILDS (projects)
+        ===================================================================== */
+        .builds-stack {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(2.4rem, 5vh, 3.5rem);
+        }
+
+        .build-title {
+            font-family: var(--font-sans);
+            font-size: clamp(1.08rem, 1.85vw, 1.28rem);
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.45rem;
+            line-height: 1.35;
+        }
+
+        .build-desc {
+            font-family: var(--font-sans);
+            font-size: clamp(0.95rem, 1.4vw, 1.03rem);
+            font-weight: 400;
+            line-height: 1.72;
+            color: var(--fg);
+            max-width: 72ch;
+        }
+
+        /* =====================================================================
+           10. SHARED STATUS BLOCKS (CAD DUMP & CURRENTLY COOKING:) & SKILLSET
+        ===================================================================== */
+        .status-block {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .status-line {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            box-shadow: 0 0 10px rgba(255, 77, 0, 0.7);
+            flex-shrink: 0;
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.82); }
+        }
+
+        .status-title {
+            margin: 0;
+        }
+
+        .status-subtext {
+            font-family: var(--font-sans);
+            font-size: clamp(0.94rem, 1.4vw, 1.02rem);
+            color: var(--muted);
+            padding-left: 1.2rem;
+        }
+
+        .skillset-stack {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(1.85rem, 4vh, 2.6rem);
+        }
+
+        .skill-cat-label {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.45rem;
+        }
+
+        .skill-comma {
+            color: var(--accent);
+            font-weight: 600;
+            margin-right: 0.22em;
+        }
+
+        /* =====================================================================
+           11. SECTION 07: CANON EVENT (education)
+        ===================================================================== */
+        .edu-stack {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(2.25rem, 5vh, 3.25rem);
+        }
+
+        .edu-entry {
+            display: flex;
+            flex-direction: column;
+            gap: 0.28rem;
+        }
+
+        .edu-degree {
+            font-family: var(--font-sans);
+            font-size: clamp(1rem, 1.9vw, 1.35rem);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            text-transform: uppercase;
+            color: var(--fg);
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+        .edu-inst {
+            font-family: var(--font-sans);
+            font-size: clamp(0.96rem, 1.5vw, 1.08rem);
+            font-weight: 600;
+            color: var(--accent);
+            line-height: 1.45;
+        }
+
+        .edu-years {
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            font-weight: 400;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+        }
+
+        /* =====================================================================
+           12. SECTION 08: CONNECT & 3-LINE STACKED FOOTER
+        ===================================================================== */
+        #connect {
+            width: 100%;
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: clamp(4.5rem, 10vh, 7rem) var(--gutter) clamp(2.5rem, 6vh, 4rem);
+            scroll-margin-top: var(--header-h);
+        }
+
+        .connect-tagline-wrap {
+            width: 100%;
+            min-height: clamp(3.5rem, 6.5vw, 4.6rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-top: 0.5rem;
+            margin-bottom: clamp(2.5rem, 5.5vh, 3.75rem);
+        }
+
+        .connect-tagline {
+            font-family: var(--font-sans);
+            font-size: clamp(1.35rem, 3.2vw, 2.15rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+            color: var(--fg);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #typedAccent {
+            color: var(--accent);
+        }
+
+        .typing-caret {
+            display: inline-block;
+            width: 2.5px;
+            height: 1.05em;
+            margin-left: 4px;
+            background-color: var(--accent);
+            animation: caretBlink 0.9s steps(1, end) infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes caretBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .connect-grid {
+            display: grid;
+            grid-template-columns: repeat(3, auto);
+            justify-content: center;
+            gap: clamp(2rem, 5vw, 3.5rem) clamp(2.5rem, 7vw, 4.5rem);
+            margin-bottom: clamp(4.5rem, 9vh, 6.5rem);
+        }
+
+        .connect-item {
+            width: 52px;
+            height: 52px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--fg);
+            transition: transform 0.22s var(--ease-out), color 0.22s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .connect-icon {
+            width: 30px;
+            height: 30px;
+            display: block;
+        }
+
+        .connect-item:hover,
+        .connect-item:focus-visible {
+            color: var(--accent);
+            transform: translateY(-3px) scale(1.08);
+            outline: none;
+        }
+
+        .editorial-footer {
+            text-align: center;
+            padding: clamp(2.5rem, 6vh, 4rem) 0 clamp(1.5rem, 4vh, 2.5rem);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .footer-ist {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .footer-location,
+        .footer-copy {
+            font-family: var(--font-sans);
+            font-size: 0.86rem;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            color: var(--muted);
+        }
+
+        .kannada {
+            font-family: var(--font-kannada);
+            font-weight: 500;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .status-dot, .scroll-arrow-svg, .typing-caret { animation: none; }
+            [data-fade], #heroName, #heroRole {
+                opacity: 1 !important;
+                transform: none !important;
+                filter: none !important;
+            }
+        }
+    </style>
+</head>
+<body id="top">
+    <!-- 1. FIXED 2PX #FF4D00 SCROLL PROGRESS BAR -->
+    <div id="scrollProgress" aria-hidden="true"></div>
+
+    <!-- 2. COMPLETELY TRANSPARENT FIXED 76PX HEADER -->
+    <header id="siteHeader">
+        <button type="button" id="menuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navDrawer">
+            <span class="menu-lines" aria-hidden="true">
+                <span class="menu-line"></span>
+                <span class="menu-line"></span>
+            </span>
+        </button>
+
+        <a href="#top" id="headerBrand" aria-label="KOUSHIK JR — Back to top">KOUSHIK JR</a>
+    </header>
+
+    <!-- 3. SLIDE-OUT LEFT NAVIGATION DRAWER -->
+    <div id="drawerScrim" aria-hidden="true"></div>
+    <aside id="navDrawer" aria-hidden="true" aria-label="Site Navigation">
+        <nav class="drawer-nav">
+            <a href="#bio" class="drawer-link" data-section="bio"><span class="drawer-num">01</span>BIO <span class="drawer-sub">(about me)</span></a>
+            <a href="#experience" class="drawer-link" data-section="experience"><span class="drawer-num">02</span>THE GRIND <span class="drawer-sub">(experience)</span></a>
+            <a href="#projects" class="drawer-link" data-section="projects"><span class="drawer-num">03</span>THE BUILDS <span class="drawer-sub">(projects)</span></a>
+            <a href="#cad-dump" class="drawer-link" data-section="cad-dump"><span class="drawer-num">04</span>CAD DUMP</a>
+            <a href="#skillset" class="drawer-link" data-section="skillset"><span class="drawer-num">05</span>SKILLSET</a>
+            <a href="#currently-cooking" class="drawer-link" data-section="currently-cooking"><span class="drawer-num">06</span>CURRENTLY COOKING</a>
+            <a href="#education" class="drawer-link" data-section="education"><span class="drawer-num">07</span>CANON EVENT <span class="drawer-sub">(education)</span></a>
+            <a href="#connect" class="drawer-link" data-section="connect"><span class="drawer-num">08</span>CONNECT</a>
+        </nav>
+
+        <div class="drawer-footer">
+            <a href="#" class="drawer-resume" aria-label="Resume PDF">RESUME PDF &nearr;</a>
+        </div>
+    </aside>
+
+    <!-- 4. HERO SECTION (100SVH, NORMAL FLOW, ZERO OVERLAP) -->
+    <section id="hero" aria-label="Introduction">
+        <div class="hero-inner" id="heroInner">
+            <h1 id="heroName">KOUSHIK JR</h1>
+            <p id="heroRole">MECHANICAL DESIGN ENGINEER</p>
+        </div>
+
+        <button type="button" id="heroScrollArrow" aria-label="Scroll to Bio section">
+            <svg class="scroll-arrow-svg" viewBox="0 0 24 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 2V40" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                <path d="M5 33L12 40.5L19 33" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+    </section>
+
+    <!-- 5. MAIN EDITORIAL SECTIONS -->
+    <main>
+        <!-- SECTION 01: BIO (about me) -->
+        <section id="bio" class="content-section" aria-labelledby="heading-bio">
+            <h2 id="heading-bio" class="section-heading" data-fade>BIO <span class="sec-sub">(about me)</span></h2>
+            <p class="bio-prose" data-fade>
+                Somewhere between engineering, creativity, and chasing sunsets. Passionate about design, fascinated by machines, and always up for an adventure. <span class="accent-orange">Play Music, explore more, stay curious..!</span>
+            </p>
+        </section>
+
+        <!-- SECTION 02: THE GRIND (experience) -->
+        <section id="experience" class="content-section" aria-labelledby="heading-experience">
+            <h2 id="heading-experience" class="section-heading" data-fade>THE GRIND <span class="sec-sub">(experience)</span></h2>
+
+            <div class="exp-stack">
+                <article class="exp-entry">
+                    <h3 class="exp-company" data-fade>Source Engineering and Technology Services</h3>
+                    <p class="exp-role" data-fade>Junior Mechanical Engineer</p>
+                    <p class="exp-dates" data-fade>Jul' 25 &ndash; Present (Client: ASML)</p>
+                    <ul class="exp-bullets">
+                        <li data-fade>Contributing to precision mechanical design on the DUV and EUV Wafer Alignment Sensor Stage project for semiconductor equipment.</li>
+                        <li data-fade>Creating 3D models, sheet metal components, and assemblies in Siemens NX alongside 2D manufacturing drawings with GD&amp;T and PMI.</li>
+                        <li data-fade>Performing tolerance stack-up and bolt torque calculations, and supporting Preliminary and Critical Design Reviews (PDR/CDR).</li>
+                        <li data-fade>Managing BOM, DIA BOM (Mychange), and ECN workflows in Teamcenter while collaborating with US-based engineering teams.</li>
+                    </ul>
+                </article>
+
+                <article class="exp-entry">
+                    <h3 class="exp-company" data-fade>Brahm Works Private Limited</h3>
+                    <p class="exp-role" data-fade>Mechanical Engineering Intern</p>
+                    <p class="exp-dates" data-fade>Mar'24 &ndash; Aug'24 (Client: Shell)</p>
+                    <ul class="exp-bullets">
+                        <li data-fade>Designed mechanical components and assemblies in Autodesk Fusion 360, SolidWorks, and AutoCAD.</li>
+                        <li data-fade>Built, assembled, and tested functional prototypes while conducting material research and validation.</li>
+                        <li data-fade>Executed dimensional and assembly quality checks to ensure design accuracy and manufacturability.</li>
+                    </ul>
+                </article>
+
+                <article class="exp-entry">
+                    <h3 class="exp-company" data-fade>Seizo CNC Private Limited</h3>
+                    <p class="exp-role" data-fade>Precision CNC Machining Intern</p>
+                    <p class="exp-dates" data-fade>Internship</p>
+                    <ul class="exp-bullets">
+                        <li data-fade>Handled raw material inspection, 2D-to-3D CAD conversion, and tool path simulation.</li>
+                        <li data-fade>Supported CNC milling and drilling setups, deburring, and final dimensional quality inspection.</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECTION 03: THE BUILDS (projects) -->
+        <section id="projects" class="content-section" aria-labelledby="heading-projects">
+            <h2 id="heading-projects" class="section-heading" data-fade>THE BUILDS <span class="sec-sub">(projects)</span></h2>
+
+            <div class="builds-stack">
+                <article data-fade>
+                    <h3 class="build-title">Electric Go-Kart</h3>
+                    <p class="build-desc">
+                        Designed, fabricated, and assembled a working Electric Go-Kart prototype using 3D CAD modeling and FEA to optimize the chassis and frame, integrating the motor, battery, controller, disc brakes, and steering system.
+                    </p>
+                </article>
+
+                <article data-fade>
+                    <h3 class="build-title">Power Hammer</h3>
+                    <p class="build-desc">
+                        Designed and developed an automatic Power Hammer capable of delivering powerful, consistent blows to reduce manual effort and improve metalworking and forging productivity.
+                    </p>
+                </article>
+
+                <article data-fade>
+                    <h3 class="build-title">Box Transport Mechanism</h3>
+                    <p class="build-desc">
+                        Designed an automated Box Transport Mechanism using conveyors, belts, and rollers paired with sensors and control systems for accurate positioning and reliable delivery.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECTION 04: CAD DUMP -->
+        <section id="cad-dump" class="content-section" aria-labelledby="heading-cad-dump">
+            <h2 id="heading-cad-dump" class="section-heading" data-fade>CAD DUMP</h2>
+            <div class="status-block" data-fade>
+                <p class="status-line">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-title skill-match-font">3D Models Incoming</span>
+                </p>
+                <p class="status-subtext">Interactive 3D assemblies and mechanical CAD showcases are on the way</p>
+            </div>
+        </section>
+
+        <!-- SECTION 05: SKILLSET -->
+        <section id="skillset" class="content-section" aria-labelledby="heading-skillset">
+            <h2 id="heading-skillset" class="section-heading" data-fade>SKILLSET</h2>
+
+            <div class="skillset-stack">
+                <div data-fade>
+                    <h3 class="skill-cat-label">SOFTWARE</h3>
+                    <p class="skill-match-font">
+                        Siemens NX<span class="skill-comma">,</span>
+                        SolidWorks<span class="skill-comma">,</span>
+                        Autodesk Fusion 360<span class="skill-comma">,</span>
+                        AutoCAD<span class="skill-comma">,</span>
+                        Ansys
+                    </p>
+                </div>
+
+                <div data-fade>
+                    <h3 class="skill-cat-label">PLM AND BOM</h3>
+                    <p class="skill-match-font">
+                        Teamcenter<span class="skill-comma">,</span>
+                        Mychange (DIA)<span class="skill-comma">,</span>
+                        ECN
+                    </p>
+                </div>
+
+                <div data-fade>
+                    <h3 class="skill-cat-label">MANUFACTURING</h3>
+                    <p class="skill-match-font">
+                        3D Printing<span class="skill-comma">,</span>
+                        CNC Machining<span class="skill-comma">,</span>
+                        Sheet Metal
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 06: CURRENTLY COOKING: -->
+        <section id="currently-cooking" class="content-section" aria-labelledby="heading-cooking">
+            <h2 id="heading-cooking" class="section-heading" data-fade>CURRENTLY COOKING:</h2>
+            <div class="status-block" data-fade>
+                <p class="status-line">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-title skill-match-font">In Initial Stage</span>
+                </p>
+                <p class="status-subtext">Updates Dropping Soon</p>
+            </div>
+        </section>
+
+        <!-- SECTION 07: CANON EVENT (education) -->
+        <section id="education" class="content-section" aria-labelledby="heading-education">
+            <h2 id="heading-education" class="section-heading" data-fade>CANON EVENT <span class="sec-sub">(education)</span></h2>
+
+            <div class="edu-stack">
+                <article class="edu-entry" data-fade>
+                    <h3 class="edu-degree">B.E IN MECHANICAL ENGINEERING</h3>
+                    <p class="edu-inst">BNM Institution of Technology</p>
+                    <p class="edu-years">2021 &ndash; 2024</p>
+                </article>
+
+                <article class="edu-entry" data-fade>
+                    <h3 class="edu-degree">DIPLOMA IN MECHANICAL ENGINEERING</h3>
+                    <p class="edu-inst">The Oxford Polytechnic</p>
+                    <p class="edu-years">2018 &ndash; 2021</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- SECTION 08: CONNECT & 3-LINE STACKED FOOTER -->
+    <footer id="connect" aria-labelledby="heading-connect">
+        <h2 id="heading-connect" class="section-heading" data-fade>CONNECT</h2>
+
+        <div class="connect-tagline-wrap" data-fade>
+            <p class="connect-tagline" aria-label="Got ideas..? Let's cook..!">
+                <span id="typedBase"></span><span id="typedAccent"></span><span class="typing-caret" aria-hidden="true"></span>
+            </p>
+        </div>
+
+        <div class="connect-grid" data-fade>
+            <!-- 1. E-Mail -->
+            <a href="mailto:koushikjravikumar@gmail.com" class="connect-item" aria-label="E-Mail" title="E-Mail">
+                <svg class="connect-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" stroke="currentColor" stroke-width="1.65"/>
+                    <path d="M3.5 6.5L12 12.75L20.5 6.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+
+            <!-- 2. LinkedIn -->
+            <a href="https://www.linkedin.com/in/koushik-j-r-b16906255" target="_blank" rel="noopener noreferrer" class="connect-item" aria-label="LinkedIn" title="LinkedIn">
+                <svg class="connect-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2.5" y="2.5" width="19" height="19" rx="3.5" stroke="currentColor" stroke-width="1.65"/>
+                    <circle cx="7.75" cy="7.75" r="1.25" fill="currentColor"/>
+                    <path d="M7.75 11V16.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M11.75 16.75V11M11.75 13.25C11.75 11.75 12.9 10.85 14.35 10.85C15.8 10.85 16.75 11.8 16.75 13.45V16.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+
+            <!-- 3. Instagram -->
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="connect-item" aria-label="Instagram" title="Instagram">
+                <svg class="connect-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5.25" stroke="currentColor" stroke-width="1.65"/>
+                    <circle cx="12" cy="12" r="4.25" stroke="currentColor" stroke-width="1.65"/>
+                    <circle cx="17.25" cy="6.75" r="1.15" fill="currentColor"/>
+                </svg>
+            </a>
+
+            <!-- 4. Spotify -->
+            <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" class="connect-item" aria-label="Spotify" title="Spotify">
+                <svg class="connect-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.65"/>
+                    <path d="M7.5 9.65C10.55 8.7 14.15 8.95 16.95 10.45" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+                    <path d="M8.35 12.65C10.85 11.9 13.75 12.1 15.95 13.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M9.2 15.5C11.15 14.95 13.4 15.1 15.1 16.05" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </a>
+
+            <!-- 5. X -->
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="connect-item" aria-label="X" title="X">
+                <svg class="connect-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+            </a>
+
+            <!-- 6. GitHub -->
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="connect-item" aria-label="GitHub" title="GitHub">
+                <svg class="connect-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="editorial-footer" data-fade>
+            <div id="istClock" class="footer-ist">--:--:-- IST</div>
+            <div class="footer-location">Bengaluru, Karnataka</div>
+            <div class="footer-copy">&copy; 2026 KOU<span class="kannada">ಶಿಕ್</span></div>
+        </div>
+    </footer>
+
+    <!-- =========================================================================
+         ISOLATED PORTFOLIO UI & DELAYED BIDIRECTIONAL SCROLL CHOREOGRAPHY (V3.0)
+    ========================================================================= -->
+    <script>
+        (function () {
+            'use strict';
+
+            var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            function clamp(v, min, max) {
+                return v < min ? min : (v > max ? max : v);
+            }
+
+            function easeCubicOut(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            /* =================================================================
+               MODULE 1: HERO & DEGREE SINGLE-LINE AUTO-FITTERS
+            ================================================================= */
+            function fitHeroName() {
+                try {
+                    var heroName = document.getElementById('heroName');
+                    var heroInner = document.getElementById('heroInner');
+                    if (!heroName || !heroInner) return;
+
+                    var containerW = heroInner.clientWidth || window.innerWidth || 360;
+                    var maxAllowedW = Math.max(containerW * 0.92, 160);
+                    var refSize = 86;
+
+                    var prevSpacing = heroName.style.letterSpacing;
+                    heroName.style.letterSpacing = '0.04em';
+                    heroName.style.fontSize = refSize + 'px';
+
+                    var measuredW = heroName.scrollWidth;
+                    if (measuredW > 0) {
+                        var targetSize = clamp(refSize * (maxAllowedW / measuredW), 20, refSize);
+                        heroName.style.fontSize = targetSize.toFixed(2) + 'px';
+                    }
+                    heroName.style.letterSpacing = prevSpacing;
+                } catch (e) { console.error(e); }
+            }
+
+            function fitDegreeTitles() {
+                try {
+                    var degrees = document.querySelectorAll('.edu-degree');
+                    for (var i = 0; i < degrees.length; i++) {
+                        var el = degrees[i];
+                        el.style.fontSize = '';
+                        var parent = el.parentElement;
+                        if (!parent) continue;
+                        var maxW = parent.clientWidth;
+                        if (maxW > 0 && el.scrollWidth > maxW) {
+                            var cur = parseFloat(window.getComputedStyle(el).fontSize);
+                            var next = Math.max(11, cur * (maxW / el.scrollWidth) * 0.96);
+                            el.style.fontSize = next.toFixed(2) + 'px';
+                        }
+                    }
+                } catch (e) { console.error(e); }
+            }
+
+            /* =================================================================
+               MODULE 2: SLIDE-OUT NAVIGATION DRAWER & SCROLL ARROW
+            ================================================================= */
+            try {
+                var menuBtn = document.getElementById('menuBtn');
+                var navDrawer = document.getElementById('navDrawer');
+                var drawerScrim = document.getElementById('drawerScrim');
+                var drawerLinks = Array.prototype.slice.call(document.querySelectorAll('.drawer-link'));
+                var headerBrand = document.getElementById('headerBrand');
+                var heroScrollArrow = document.getElementById('heroScrollArrow');
+
+                function setDrawer(open) {
+                    if (!menuBtn || !navDrawer || !drawerScrim) return;
+                    menuBtn.classList.toggle('is-open', open);
+                    navDrawer.classList.toggle('is-open', open);
+                    drawerScrim.classList.toggle('is-open', open);
+                    menuBtn.setAttribute('aria-expanded', String(open));
+                    navDrawer.setAttribute('aria-hidden', String(!open));
+                }
+
+                if (menuBtn) {
+                    menuBtn.addEventListener('click', function () {
+                        setDrawer(!navDrawer.classList.contains('is-open'));
+                    });
+                }
+                if (drawerScrim) {
+                    drawerScrim.addEventListener('click', function () { setDrawer(false); });
+                }
+                window.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && navDrawer && navDrawer.classList.contains('is-open')) {
+                        setDrawer(false);
+                    }
+                });
+                drawerLinks.forEach(function (link) {
+                    link.addEventListener('click', function () { setDrawer(false); });
+                });
+                if (headerBrand) {
+                    headerBrand.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        setDrawer(false);
+                        window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+                    });
+                }
+                if (heroScrollArrow) {
+                    heroScrollArrow.addEventListener('click', function () {
+                        var bio = document.getElementById('bio');
+                        if (bio) bio.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+                    });
+                }
+            } catch (e) { console.error(e); }
+
+            /* =================================================================
+               MODULE 3: LIVE 24-HOUR IST CLOCK (ASIA/KOLKATA)
+            ================================================================= */
+            try {
+                var istClock = document.getElementById('istClock');
+                var istFormatter = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: 'Asia/Kolkata',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+                function updateIstClock() {
+                    if (istClock) istClock.textContent = istFormatter.format(new Date()) + ' IST';
+                }
+                updateIstClock();
+                setInterval(updateIstClock, 1000);
+            } catch (e) { console.error(e); }
+
+            /* =================================================================
+               MODULE 4: ALWAYS-ON TYPING & BACKSPACING TAGLINE
+            ================================================================= */
+            try {
+                var typedBase = document.getElementById('typedBase');
+                var typedAccent = document.getElementById('typedAccent');
+                var baseText = 'Got ideas..? ';
+                var accentText = "Let's cook..!";
+                var fullText = baseText + accentText;
+                var charIdx = 0;
+                var isDeleting = false;
+
+                function tickTyping() {
+                    if (!typedBase || !typedAccent) return;
+                    if (reducedMotion.matches) {
+                        typedBase.textContent = baseText;
+                        typedAccent.textContent = accentText;
+                        return;
+                    }
+                    var slice = fullText.slice(0, charIdx);
+                    typedBase.textContent = slice.slice(0, Math.min(slice.length, baseText.length));
+                    typedAccent.textContent = slice.length > baseText.length ? slice.slice(baseText.length) : '';
+
+                    var delay = isDeleting ? 45 : (75 + Math.floor(Math.random() * 25));
+                    if (!isDeleting && charIdx === fullText.length) {
+                        isDeleting = true;
+                        delay = 1800;
+                    } else if (isDeleting && charIdx === 0) {
+                        isDeleting = false;
+                        delay = 450;
+                    } else {
+                        charIdx += isDeleting ? -1 : 1;
+                    }
+                    setTimeout(tickTyping, delay);
+                }
+                tickTyping();
+            } catch (e) { console.error(e); }
+
+            /* =================================================================
+               MODULE 5: DELAYED BIDIRECTIONAL SCROLL CHOREOGRAPHY (V3.0)
+            ================================================================= */
+            try {
+                var scrollProgress = document.getElementById('scrollProgress');
+                var headerBrandEl = document.getElementById('headerBrand');
+                var heroNameEl = document.getElementById('heroName');
+                var heroRoleEl = document.getElementById('heroRole');
+                var heroArrowEl = document.getElementById('heroScrollArrow');
+                var heroInnerEl = document.getElementById('heroInner');
+
+                var navLinks = Array.prototype.slice.call(document.querySelectorAll('.drawer-link'));
+                var sectionIds = ['bio', 'experience', 'projects', 'cad-dump', 'skillset', 'currently-cooking', 'education', 'connect'];
+                var trackedSections = [];
+                for (var s = 0; s < sectionIds.length; s++) {
+                    var secEl = document.getElementById(sectionIds[s]);
+                    if (secEl) trackedSections.push(secEl);
+                }
+
+                var flowItems = [];
+                trackedSections.forEach(function (sec) {
+                    var els = Array.prototype.slice.call(sec.querySelectorAll('[data-fade]'));
+                    var count = els.length;
+                    els.forEach(function (el, idx) {
+                        flowItems.push({
+                            el: el,
+                            isHeading: el.classList.contains('section-heading'),
+                            siblingIndex: idx,
+                            siblingCount: count,
+                            curOpacity: 1, curY: 0, curScale: 1, curBlur: 0, curEdge: 0,
+                            delayedOpacity: 1, delayedY: 0, delayedScale: 1, delayedBlur: 0, delayedEdge: 0,
+                            hasPending: false, pendingTime: 0,
+                            pendingOpacity: 1, pendingY: 0, pendingScale: 1, pendingBlur: 0, pendingEdge: 0,
+                            lastRawOpacity: 1
+                        });
+                    });
+                });
+
+                var targetY = window.pageYOffset || document.documentElement.scrollTop || 0;
+                var smoothY = targetY;
+                var prevTargetY = targetY;
+                var scrollDir = 1;
+                var scrollRafId = null;
+
+                var brandCur = 0, brandDelayed = 0, brandPending = 0, brandPendingAt = 0, brandHasPending = false;
+
+                function computeRawTarget(dampedTop, vh, bottomProtect) {
+                    var opacity = 1, shiftY = 0, scale = 1, blur = 0, edgeFactor = 0;
+                    if (bottomProtect > 0.15 && dampedTop >= vh * 0.32) {
+                        return { opacity: 1, y: 0, scale: 1, blur: 0, edge: 0 };
+                    }
+                    if (dampedTop < 205) {
+                        var t = clamp((dampedTop - 70) / (205 - 70), 0, 1);
+                        var eased = easeCubicOut(t);
+                        edgeFactor = 1 - eased;
+                        opacity = eased;
+                        shiftY = -edgeFactor * 22;
+                        scale = 1 - edgeFactor * 0.025;
+                        blur = edgeFactor * 3.0;
+                    } else if (dampedTop > vh * 0.80) {
+                        var bottomZoneH = vh * 0.20;
+                        var tb = clamp((vh - dampedTop) / bottomZoneH, 0, 1);
+                        var eb = easeCubicOut(tb);
+                        edgeFactor = 1 - eb;
+                        opacity = 0.04 + eb * 0.96;
+                        shiftY = edgeFactor * 24;
+                        scale = 0.98 + eb * 0.02;
+                        blur = edgeFactor * 2.8;
+                    }
+                    return { opacity: opacity, y: shiftY, scale: scale, blur: blur, edge: edgeFactor };
+                }
+
+                function snapInitialState() {
+                    try {
+                        targetY = window.pageYOffset || document.documentElement.scrollTop || 0;
+                        smoothY = targetY;
+                        prevTargetY = targetY;
+
+                        var vh = window.innerHeight || 1;
+                        var maxScroll = Math.max(document.documentElement.scrollHeight - vh, 1);
+                        var bottomProtect = clamp(1 - (maxScroll - smoothY) / 160, 0, 1);
+                        if (reducedMotion.matches) return;
+
+                        for (var i = 0; i < flowItems.length; i++) {
+                            var item = flowItems[i];
+                            var rect = item.el.getBoundingClientRect();
+                            var raw = computeRawTarget(rect.top, vh, bottomProtect);
+                            item.curOpacity = item.delayedOpacity = item.lastRawOpacity = raw.opacity;
+                            item.curY = item.delayedY = raw.y;
+                            item.curScale = item.delayedScale = raw.scale;
+                            item.curBlur = item.delayedBlur = raw.blur;
+                            item.curEdge = item.delayedEdge = raw.edge;
+                            item.hasPending = false;
+                            item.el.style.opacity = raw.opacity.toFixed(3);
+                            item.el.style.transform = 'translate3d(0, ' + raw.y.toFixed(2) + 'px, 0) scale(' + raw.scale.toFixed(4) + ')';
+                            item.el.style.filter = raw.blur > 0.05 ? ('blur(' + raw.blur.toFixed(2) + 'px)') : 'none';
+                            if (item.isHeading) item.el.style.letterSpacing = (0.12 + raw.edge * 0.10).toFixed(4) + 'em';
+                        }
+                        var hp = clamp(smoothY / (vh * 0.62), 0, 1);
+                        brandCur = brandDelayed = brandPending = easeCubicOut(clamp((hp - 0.62) / 0.33, 0, 1));
+                    } catch (e) { console.error(e); }
+                }
+
+                function renderScrollFrame(now) {
+                    var timestamp = typeof now === 'number' ? now : performance.now();
+                    var needsNext = false;
+
+                    try {
+                        targetY = window.pageYOffset || document.documentElement.scrollTop || 0;
+                        var rawDelta = targetY - prevTargetY;
+                        if (Math.abs(rawDelta) > 0.5) scrollDir = rawDelta > 0 ? 1 : -1;
+                        prevTargetY = targetY;
+
+                        var diffY = targetY - smoothY;
+                        if (Math.abs(diffY) < 0.04) {
+                            smoothY = targetY;
+                        } else {
+                            smoothY += diffY * 0.065;
+                            needsNext = true;
+                        }
+
+                        var vh = window.innerHeight || 1;
+                        var maxScroll = Math.max(document.documentElement.scrollHeight - vh, 1);
+                        if (scrollProgress) scrollProgress.style.width = clamp((smoothY / maxScroll) * 100, 0, 100).toFixed(2) + '%';
+
+                        var hp = clamp(smoothY / (vh * 0.62), 0, 1);
+
+                        if (!reducedMotion.matches) {
+                            if (heroNameEl) {
+                                var nameOp = 1 - clamp((hp - 0.06) / 0.72, 0, 1);
+                                heroNameEl.style.opacity = nameOp.toFixed(3);
+                                heroNameEl.style.transform = 'translate3d(0, ' + (-hp * 56).toFixed(2) + 'px, 0) scale(' + (1 - hp * 0.11).toFixed(4) + ')';
+                                heroNameEl.style.letterSpacing = (0.04 + hp * 0.11).toFixed(4) + 'em';
+                                heroNameEl.style.filter = (hp * 5.5) > 0.05 ? ('blur(' + (hp * 5.5).toFixed(2) + 'px)') : 'none';
+                            }
+                            if (heroRoleEl) {
+                                var roleOp = 1 - clamp(hp / 0.66, 0, 1);
+                                heroRoleEl.style.opacity = roleOp.toFixed(3);
+                                heroRoleEl.style.transform = 'translate3d(0, ' + (-hp * 24).toFixed(2) + 'px, 0) scale(' + (1 - hp * 0.06).toFixed(4) + ')';
+                                heroRoleEl.style.letterSpacing = (0.22 + hp * 0.30).toFixed(4) + 'em';
+                                heroRoleEl.style.filter = (hp * 4.0) > 0.05 ? ('blur(' + (hp * 4.0).toFixed(2) + 'px)') : 'none';
+                            }
+                            if (heroArrowEl) {
+                                var arrowOp = 1 - clamp(hp / 0.34, 0, 1);
+                                heroArrowEl.style.opacity = arrowOp.toFixed(3);
+                                heroArrowEl.style.transform = 'translate3d(-50%, ' + (hp * 22).toFixed(2) + 'px, 0)';
+                                heroArrowEl.style.pointerEvents = arrowOp > 0.05 ? 'auto' : 'none';
+                            }
+                            if (headerBrandEl) {
+                                var rawBp = easeCubicOut(clamp((hp - 0.62) / 0.33, 0, 1));
+                                if (Math.abs(rawBp - brandPending) > 0.015) {
+                                    brandPending = rawBp;
+                                    if (!brandHasPending) {
+                                        brandHasPending = true;
+                                        brandPendingAt = timestamp + 120;
+                                    }
+                                }
+                                if (brandHasPending) {
+                                    if (timestamp >= brandPendingAt) {
+                                        brandDelayed = brandPending;
+                                        brandHasPending = false;
+                                    } else {
+                                        needsNext = true;
+                                    }
+                                }
+                                var bLerp = brandDelayed > brandCur ? 0.06 : 0.05;
+                                var bDiff = brandDelayed - brandCur;
+                                if (Math.abs(bDiff) > 0.002) {
+                                    brandCur += bDiff * bLerp;
+                                    needsNext = true;
+                                } else {
+                                    brandCur = brandDelayed;
+                                }
+                                headerBrandEl.style.opacity = brandCur.toFixed(3);
+                                headerBrandEl.style.transform = 'translate3d(0, ' + ((1 - brandCur) * -10).toFixed(2) + 'px, 0)';
+                                headerBrandEl.style.filter = ((1 - brandCur) * 2.5) > 0.05 ? ('blur(' + ((1 - brandCur) * 2.5).toFixed(2) + 'px)') : 'none';
+                                headerBrandEl.style.pointerEvents = brandCur > 0.25 ? 'auto' : 'none';
+                            }
+
+                            var bottomDist = maxScroll - smoothY;
+                            var bottomProtect = clamp(1 - bottomDist / 160, 0, 1);
+                            var scrollDiff = targetY - smoothY;
+
+                            for (var i = 0; i < flowItems.length; i++) {
+                                var item = flowItems[i];
+                                var rect = item.el.getBoundingClientRect();
+                                var raw = computeRawTarget(rect.top + scrollDiff, vh, bottomProtect);
+
+                                if (Math.abs(raw.opacity - item.lastRawOpacity) > 0.015 || Math.abs(raw.y - item.pendingY) > 0.6) {
+                                    item.lastRawOpacity = raw.opacity;
+                                    item.pendingOpacity = raw.opacity;
+                                    item.pendingY = raw.y;
+                                    item.pendingScale = raw.scale;
+                                    item.pendingBlur = raw.blur;
+                                    item.pendingEdge = raw.edge;
+                                    if (!item.hasPending) {
+                                        var orderIdx = scrollDir >= 0 ? item.siblingIndex : (item.siblingCount - 1 - item.siblingIndex);
+                                        item.pendingTime = timestamp + 110 + Math.min(orderIdx, 6) * 45;
+                                        item.hasPending = true;
+                                    }
+                                }
+                                if (item.hasPending) {
+                                    if (timestamp >= item.pendingTime) {
+                                        item.delayedOpacity = item.pendingOpacity;
+                                        item.delayedY = item.pendingY;
+                                        item.delayedScale = item.pendingScale;
+                                        item.delayedBlur = item.pendingBlur;
+                                        item.delayedEdge = item.pendingEdge;
+                                        item.hasPending = false;
+                                    } else {
+                                        needsNext = true;
+                                    }
+                                }
+
+                                var lerpRate = item.delayedOpacity >= item.curOpacity ? 0.055 : 0.045;
+                                var dOp = item.delayedOpacity - item.curOpacity;
+                                var dY = item.delayedY - item.curY;
+                                var dBlur = item.delayedBlur - item.curBlur;
+
+                                if (Math.abs(dOp) > 0.002 || Math.abs(dY) > 0.05 || Math.abs(dBlur) > 0.02) {
+                                    item.curOpacity += dOp * lerpRate;
+                                    item.curY += dY * lerpRate;
+                                    item.curScale += (item.delayedScale - item.curScale) * lerpRate;
+                                    item.curBlur += dBlur * lerpRate;
+                                    item.curEdge += (item.delayedEdge - item.curEdge) * lerpRate;
+                                    needsNext = true;
+                                } else {
+                                    item.curOpacity = item.delayedOpacity;
+                                    item.curY = item.delayedY;
+                                    item.curScale = item.delayedScale;
+                                    item.curBlur = item.delayedBlur;
+                                    item.curEdge = item.delayedEdge;
+                                }
+
+                                item.el.style.opacity = item.curOpacity.toFixed(3);
+                                item.el.style.transform = 'translate3d(0, ' + item.curY.toFixed(2) + 'px, 0) scale(' + item.curScale.toFixed(4) + ')';
+                                item.el.style.filter = item.curBlur > 0.05 ? ('blur(' + item.curBlur.toFixed(2) + 'px)') : 'none';
+                                if (item.isHeading) item.el.style.letterSpacing = (0.12 + item.curEdge * 0.10).toFixed(4) + 'em';
+                            }
+                        } else if (headerBrandEl) {
+                            var showB = hp > 0.72;
+                            headerBrandEl.style.opacity = showB ? '1' : '0';
+                            headerBrandEl.style.pointerEvents = showB ? 'auto' : 'none';
+                        }
+
+                        var activeId = '';
+                        var focusLine = vh * 0.38;
+                        for (var k = 0; k < trackedSections.length; k++) {
+                            if (trackedSections[k].getBoundingClientRect().top <= focusLine) activeId = trackedSections[k].id;
+                        }
+                        if ((maxScroll - smoothY) <= 160) activeId = 'connect';
+                        navLinks.forEach(function (link) {
+                            link.classList.toggle('is-active', link.getAttribute('data-section') === activeId);
+                        });
+                    } catch (e) { console.error(e); }
+
+                    if (needsNext) {
+                        scrollRafId = window.requestAnimationFrame(renderScrollFrame);
+                    } else {
+                        scrollRafId = null;
+                    }
+                }
+
+                function wakeScrollLoop() {
+                    if (scrollRafId === null) scrollRafId = window.requestAnimationFrame(renderScrollFrame);
+                }
+
+                var resizeTimer = null;
+                window.addEventListener('scroll', wakeScrollLoop, { passive: true });
+                window.addEventListener('resize', function () {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function () {
+                        fitHeroName();
+                        fitDegreeTitles();
+                        wakeScrollLoop();
+                    }, 50);
+                }, { passive: true });
+
+                window.addEventListener('load', function () {
+                    fitHeroName();
+                    fitDegreeTitles();
+                    snapInitialState();
+                    wakeScrollLoop();
+                });
+
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(function () {
+                        fitHeroName();
+                        fitDegreeTitles();
+                        wakeScrollLoop();
+                    });
+                }
+
+                if (typeof ResizeObserver !== 'undefined' && heroInnerEl) {
+                    new ResizeObserver(function () {
+                        fitHeroName();
+                        fitDegreeTitles();
+                        wakeScrollLoop();
+                    }).observe(heroInnerEl);
+                }
+
+                fitHeroName();
+                fitDegreeTitles();
+                snapInitialState();
+                wakeScrollLoop();
+                setTimeout(function () { fitHeroName(); wakeScrollLoop(); }, 350);
+            } catch (e) { console.error(e); }
+        })();
+    </script>
+</body>
+</html>
